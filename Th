@@ -1,4 +1,4 @@
-=======1.Main=========================
+===========1.Main=========================
 
 package in.main;
 
@@ -12,4 +12,438 @@ public class SbClass13ThymeleafApplication {
 		SpringApplication.run(SbClass13ThymeleafApplication.class, args);
 	}
 
+}
+=============2.Controller========================
+package in.main.controller;
+
+import java.math.BigDecimal;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import in.main.repo.AccountRepo;
+import in.main.repo.TransactionRepo;
+import in.main.service.BankService;
+
+@Controller
+public class BankController {
+
+//	The controller receives requests from the browser and
+//	connects the frontend with the service class.
+//	
+	
+	private final AccountRepo acc;
+	private final TransactionRepo tran;
+	private final BankService bk;
+	public BankController(AccountRepo acc, TransactionRepo tran, BankService bk) {
+		this.acc = acc;
+		this.tran = tran;
+		this.bk = bk;
+	}
+	
+	
+//	1. Dashboard page
+	@GetMapping("/")
+	public String dashboard(Model model) {
+		
+		model.addAttribute("accounts",acc.findAll());
+		return "dashboard";
+	}
+	
+//	2. Display Transfer page
+	
+	@GetMapping("/transfer")
+	public String transferpage(Model model) {
+		
+		model.addAttribute("accounts",acc.findAll());
+		return "transfer";
+	}
+	
+//	3.process money
+	@PostMapping("/transfer")
+	public String transferMoney(
+	        @RequestParam("fromAccountId") Long fromId,
+	        @RequestParam("toAccountId") Long toId,
+	        @RequestParam("amount") BigDecimal amt,
+	        @RequestParam(defaultValue = "false") boolean simulatefailure,
+	        RedirectAttributes redirectattr) {
+		
+		
+		try {
+			bk.transferMoney(fromId, toId, amt, simulatefailure);
+			
+			redirectattr.addFlashAttribute("Success","Money transaction successfully...");
+			
+		}
+		catch(IllegalArgumentException | IllegalStateException e) {
+			redirectattr.addAttribute("error", e.getMessage());
+			
+		}
+		catch(RuntimeException e) {
+			redirectattr.addAttribute("error", e.getMessage());
+			
+		}
+	
+		return "redirect:/";
+//		note:very important in sb app
+//		After processing the transfer, the browser returns to the dashboard/
+//		and displays the success or error message.
+		
+	}
+	
+	
+	
+	
+//	4. history page
+	@GetMapping("/history")
+	public String historypage(Model model) {
+
+	    model.addAttribute("transactions", tran.findAll());
+
+	    return "history";
+	}
+	}
+
+==================3.Model==================
+package in.main.model;
+
+import java.math.BigDecimal;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "accounts")
+public class Account {
+
+//	id,acc num,acc holder and balance
+	@Id
+	@GeneratedValue(strategy=GenerationType.IDENTITY)
+	private long id;
+	
+	@Column(unique=true,nullable=false)
+	private long acc_num;
+	
+	private String acc_name;
+	
+	@Column(nullable=false,precision=12,scale=2)
+	private BigDecimal balance;
+
+//	BigDecimal for money rather than double, because it provides more 
+//	reliable decimal arithmetic for financial values.
+	
+	
+	public Account(long acc_num, String acc_name, BigDecimal balance) {
+ 		this.acc_num = acc_num;
+		this.acc_name = acc_name;
+		this.balance = balance;
+	}
+	
+	public Account() {
+		
+	}
+	
+	
+	public long getId() {
+		return id;
+	}
+
+	public void setId(long id) {
+		this.id = id;
+	}
+
+	public long getAcc_num() {
+		return acc_num;
+	}
+
+	public void setAcc_num(long acc_num) {
+		this.acc_num = acc_num;
+	}
+
+	public String getAcc_name() {
+		return acc_name;
+	}
+
+	public void setAcc_name(String acc_name) {
+		this.acc_name = acc_name;
+	}
+
+	public BigDecimal getBalance() {
+		return balance;
+	}
+
+	public void setBalance(BigDecimal balance) {
+		this.balance = balance;
+	}
+
+	
+}
+================3.Model=====================
+package in.main.model;
+
+import java.math.BigDecimal;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "accounts")
+public class Account {
+
+//	id,acc num,acc holder and balance
+	@Id
+	@GeneratedValue(strategy=GenerationType.IDENTITY)
+	private long id;
+	
+	@Column(unique=true,nullable=false)
+	private long acc_num;
+	
+	private String acc_name;
+	
+	@Column(nullable=false,precision=12,scale=2)
+	private BigDecimal balance;
+
+//	BigDecimal for money rather than double, because it provides more 
+//	reliable decimal arithmetic for financial values.
+	
+	
+	public Account(long acc_num, String acc_name, BigDecimal balance) {
+ 		this.acc_num = acc_num;
+		this.acc_name = acc_name;
+		this.balance = balance;
+	}
+	
+	public Account() {
+		
+	}
+	
+	
+	public long getId() {
+		return id;
+	}
+
+	public void setId(long id) {
+		this.id = id;
+	}
+
+	public long getAcc_num() {
+		return acc_num;
+	}
+
+	public void setAcc_num(long acc_num) {
+		this.acc_num = acc_num;
+	}
+
+	public String getAcc_name() {
+		return acc_name;
+	}
+
+	public void setAcc_name(String acc_name) {
+		this.acc_name = acc_name;
+	}
+
+	public BigDecimal getBalance() {
+		return balance;
+	}
+
+	public void setBalance(BigDecimal balance) {
+		this.balance = balance;
+	}
+
+	
+}
+==================Bank Tranction==============================
+
+package in.main.model;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+@Entity
+@Table
+public class BankTransaction {
+
+	
+//	id,amt,transaction date , from Account and to account (using Account class)
+	@Id
+	@GeneratedValue(strategy=GenerationType.IDENTITY)
+	private long id;
+	
+	private BigDecimal amount;
+	
+	private LocalDateTime transactionDate;
+	
+	@ManyToOne
+	@JoinColumn(name = "from_acc_id", referencedColumnName = "id")
+	private Account fromaccount;
+
+	@ManyToOne
+	@JoinColumn(name = "to_acc_id", referencedColumnName = "id")
+	private Account toaccount;
+	public long getId() {
+		return id;
+	}
+
+	public void setId(long id) {
+		this.id = id;
+	}
+
+	public BigDecimal getAmount() {
+		return amount;
+	}
+
+	public void setAmount(BigDecimal amount) {
+		this.amount = amount;
+	}
+
+	public LocalDateTime getTransactionDate() {
+		return transactionDate;
+	}
+
+	public void setTransactionDate(LocalDateTime transactionDate) {
+		this.transactionDate = transactionDate;
+	}
+
+	public Account getFromaccount() {
+		return fromaccount;
+	}
+
+	public void setFromaccount(Account fromaccount) {
+		this.fromaccount = fromaccount;
+	}
+
+	public Account getToaccount() {
+		return toaccount;
+	}
+
+	public void setToaccount(Account toaccount) {
+		this.toaccount = toaccount;
+	}
+
+	public BankTransaction(BigDecimal amount, LocalDateTime transactionDate, Account fromaccount, Account toaccount) {
+ 		this.amount = amount;
+		this.transactionDate = transactionDate;
+		this.fromaccount = fromaccount;
+		this.toaccount = toaccount;
+	}
+
+	public BankTransaction() {
+	}
+	
+//	@ManyToOne means multiple transactions can belong to the 
+//	same sender or receiver account.
+}
+
+====================4.Repo===============================
+package in.main.repo;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import in.main.model.Account;
+
+public interface AccountRepo extends JpaRepository<Account,Long>
+{
+
+}
+
+package in.main.repo;
+import org.springframework.data.jpa.repository.JpaRepository;
+import in.main.model.*;
+public interface TransactionRepo extends JpaRepository<BankTransaction,Long> 
+{
+
+}
+==================5.Service===========================
+package in.main.service;
+
+import java.math.BigDecimal;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import in.main.model.Account;
+import in.main.model.BankTransaction;
+import in.main.repo.AccountRepo;
+import in.main.repo.TransactionRepo;
+ 
+@Service
+public class BankService {
+
+	private final AccountRepo act;
+	private final TransactionRepo tran;
+	public BankService(AccountRepo act, TransactionRepo tran) {
+ 		this.act = act;
+		this.tran = tran;
+	}
+	
+//	main logic
+	@jakarta.transaction.Transactional
+	public void transferMoney(Long fromId,Long toId,BigDecimal amt,boolean simulateFailure) {
+//	1.validate amt
+	if(amt==null || amt.compareTo(BigDecimal.ZERO)<=0) {
+		throw new IllegalArgumentException("Enter a valid amount");
+	}
+	
+//	2.validate account
+	if(fromId.equals(toId)) {
+		throw new IllegalArgumentException("Sender and Receiver id cannot be same");
+		
+	}
+	
+//	3.find sender account
+	Account sender=act.findById(fromId).orElseThrow(()->new IllegalArgumentException("Sender account not found..."));
+	
+//	4.find receiver account
+	Account rcvr=act.findById(toId).orElseThrow(()->new IllegalArgumentException("Receiver account not found..."));
+
+	
+//	5.check available balance
+	if(sender.getBalance().compareTo(amt)<0) {
+		throw new IllegalArgumentException("Insufficient Balance..");
+	}
+	
+//	6. Deduct money from sender
+	sender.setBalance(sender.getBalance().subtract(amt));
+	act.save(sender);
+	
+//	7. add money to rcvr
+	
+	rcvr.setBalance(rcvr.getBalance().add(amt));
+	act.save(rcvr);
+	
+//	8. Save transaction history
+	BankTransaction bt = new BankTransaction(amt,java.time.LocalDateTime.now(),sender,rcvr);
+	tran.save(bt);
+	
+//	9. Simulate failure for rollback demo
+	if(simulateFailure) {
+		
+		throw new RuntimeException("Simulation Error!! Transaction rolled back...");
+	}
+	
+	
+	
+	
+	}
+	
+	
 }
